@@ -125,6 +125,14 @@ object key는 반드시 `files/database-references.txt`와 copied image tree에
 - 최초 7일 관찰, remote decrypt·restore drill과 별도 삭제 승인 전에는
   `pruneCandidates`를 실행하지 않는다.
 
+### Tier 3 정리 dry-run 파일럿
+
+Tier 3 백업 정리 dry-run은 정상 백업에서 생성한 검증 목록과 복구점 매니페스트를 읽어 KST 기준 일간 14, 주간 8, 월간 6 및 최근 4개를 보존하는 후보를 산출한다. 백업·배포 공통 잠금을 사용한다. 유효한 최신 복구점 또는 보존 세대가 부족하면 후보를 비우고 HOLD를 보고한다. CI·개발에서 실제 백업 파일이 없는 합성 입력으로 검증할 수 있다.
+
+LaunchAgent 예시의 `@SOURCE_REVISION@`에는 검토·커밋한 전체 Git SHA를, `@SCRIPT_SHA256@`에는 그 커밋에서 추출한 dry-run 스크립트의 SHA-256을 사용한다. 배포 담당자는 스크립트를 SHA별 운영 디렉터리에 설치하고 해시를 대조한다. LaunchAgent는 실행할 바이트를 다시 검증하고 요약을 전용 호스트 로그로 보낸다. 이 dry-run은 백업 세트를 변경하거나 HomeOps로 전송하지 않는다.
+
+저장소 파일은 [planner](../scripts/retention_dry_run.py)와 [LaunchAgent 예시](../launchd/com.homeserver.cubing-hub.retention-dry-run.plist.example)다.
+
 ## LaunchAgent
 
 `homeserver/launchd/com.homeserver.cubing-hub-backup.plist.example`은 Mac의
